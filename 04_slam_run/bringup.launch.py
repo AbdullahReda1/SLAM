@@ -1,17 +1,20 @@
 import os
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, TimerAction
+from launch.actions import ExecuteProcess, TimerAction, IncludeLaunchDescription
 from launch_ros.actions import Node, SetParameter
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 
-HERE        = os.path.dirname(os.path.realpath(__file__))
+HERE        = os.path.dirname(os.path.realpath(__file__)    )
 
-WORLD       = os.path.join   (HERE, 'myWorld.sdf'       )
-URDF        = os.path.join   (HERE, 'robot.urdf'        )
-CONTROLLERS = os.path.join   (HERE, 'controllers.yaml'  )
-BRIDGE      = os.path.join   (HERE, 'bridge.yaml'       )
-RVIZ        = os.path.join   (HERE, 'robot.rviz'        )
-EKF         = os.path.join   (HERE, 'ekf.yaml'          )
+WORLD       = os.path.join   (HERE, 'myWorld.sdf'           )
+URDF        = os.path.join   (HERE, 'robot.urdf'            )
+CONTROLLERS = os.path.join   (HERE, 'controllers.yaml'      )
+BRIDGE      = os.path.join   (HERE, 'bridge.yaml'           )
+RVIZ        = os.path.join   (HERE, 'robot.rviz'            )
+EKF         = os.path.join   (HERE, 'ekf.yaml'              )
+SLAM        = os.path.join   (HERE, 'slam_params.yaml'      )
+SLAM_LAUNCH = os.path.join   (HERE, 'online_async_launch.py')
 
 
 def generate_launch_description():
@@ -33,6 +36,14 @@ def generate_launch_description():
         executable='rviz2',
         arguments=['-d', RVIZ] if os.path.exists(RVIZ) else [],
         output='screen'
+    )
+
+    slam_node = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(SLAM_LAUNCH),
+        launch_arguments={
+            'slam_params_file': SLAM,
+            'use_sim_time': 'true',
+        }.items(),
     )
 
     return LaunchDescription([
@@ -63,11 +74,6 @@ def generate_launch_description():
 
         spawn_active,
 
-        TimerAction(
-            period=6.0,
-            actions=[rviz_node]
-        ),
-
         Node(
             package='robot_localization',
             executable='ekf_node',
@@ -84,5 +90,10 @@ def generate_launch_description():
             parameters=[os.path.join(HERE, 'teleop_params.yaml')],
             remappings=[('/cmd_vel', '/diff_drive_controller/cmd_vel')],
             output='screen'
+        ),
+
+        TimerAction(
+            period=6.0,
+            actions=[rviz_node, slam_node]
         ),
     ])
