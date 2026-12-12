@@ -94,6 +94,6 @@ def generate_launch_description():
 
         TimerAction(
             period=6.0,
-            actions=[rviz_node, slam_node]
+            actions=[slam_node, rviz_node]
         ),
     ])
