@@ -179,7 +179,7 @@
     <gazebo>
         <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
             <parameters>
-                /mnt/ubuntu_data/ROS2/SLAM/05_drive_and_read/controllers.yaml
+                /mnt/ubuntu_data/ROS2/SLAM/06_save_map/controllers.yaml
             </parameters>
             <position_proportional_gain>
                 0.1
